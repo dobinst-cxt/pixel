@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Press Image Editor</title>
+<meta name="claude:search" content="An image editor for dithering, color depth reduction from 24-bit down to 1-bit, hard pixel edges without anti-aliasing, and chunky pixelation. Load a photo or sprite, crop, rotate or resize it, then save a PNG.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Pixel Press</h1>
+  <label class="btn" for="file">Open image</label>
+  <input type="file" id="file" accept="image/*" hidden>
+  <button id="sample">Sample</button>
+  <button id="save" class="primary">Save PNG</button>
+</header>
+
+<main>
+  <section id="view">
+    <div class="bar">
+      <button id="zoomOut" aria-label="Zoom out">−</button>
+      <button id="zoomFit">Fit</button>
+      <button id="zoomIn" aria-label="Zoom in">+</button>
+      <button id="compare">Hold for before</button>
+      <span id="info"></span>
+    </div>
+    <div id="stage">
+      <div id="wrap">
+        <canvas id="canvas"></canvas>
+        <div id="cropBox" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <fieldset>
+      <legend>Colors and dithering</legend>
+      <label>Color depth
+        <select id="depth">
+          <option value="24">24-bit (16.7 million, unchanged)</option>
+          <option value="16">16-bit (65,536 colors)</option>
+          <option value="8">8-bit (best 256 for this image)</option>
+          <option value="8f">8-bit retro (fixed 256)</option>
+          <option value="4">4-bit (best 16)</option>
+          <option value="2">2-bit (4 grays)</option>
+          <option value="1">1-bit (black and white)</option>
+        </select>
+      </label>
+      <label>Dithering
+        <select id="dither">
+          <option value="fs">Floyd–Steinberg (smooth)</option>
+          <option value="atkinson">Atkinson (classic Mac)</option>
+          <option value="b2">Pattern 2×2</option>
+          <option value="b4">Pattern 4×4</option>
+          <option value="b8">Pattern 8×8</option>
+          <option value="none">None (flat bands)</option>
+        </select>
+      </label>
+      <label>Dither strength <output id="strengthOut"></output>
+        <input type="range" id="strength" min="0" max="100" value="100">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Sharp edges</legend>
+      <label class="check"><input type="checkbox" id="hard"> Remove anti-aliasing</label>
+      <label>Edge sensitivity <output id="sensOut"></output>
+        <input type="range" id="sens" min="0" max="100" value="70">
+      </label>
+      <label>Softness to remove
+        <select id="radius">
+          <option value="1">Thin (1 pixel)</option>
+          <option value="2">Wide (blurry edges)</option>
+        </select>
+      </label>
+      <label>See-through cutoff <output id="alphaOut"></output>
+        <input type="range" id="alpha" min="1" max="255" value="128">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Chunky pixelate</legend>
+      <label>Block size <output id="blockOut"></output>
+        <input type="range" id="block" min="1" max="32" value="1">
+      </label>
+      <label>Block color
+        <select id="sampling">
+          <option value="avg">Average (good for photos)</option>
+          <option value="center">Center pixel (good for pixel art)</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="small"> Save at one pixel per block</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Crop, rotate, resize</legend>
+      <div class="row">
+        <button id="rotL">Rotate left</button>
+        <button id="rotR">Rotate right</button>
+        <button id="flipH">Flip across</button>
+        <button id="flipV">Flip down</button>
+      </div>
+      <div class="row">
+        <button id="crop">Crop</button>
+        <button id="cropApply" class="primary" hidden>Apply crop</button>
+      </div>
+      <div class="row size">
+        <label>Width <input type="number" id="width" min="1" max="4096"></label>
+        <label>Height <input type="number" id="height" min="1" max="4096"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="lock" checked> Keep proportions</label>
+      <label class="check"><input type="checkbox" id="smooth"> Smooth resize (photos only)</label>
+      <div class="row">
+        <button id="resize">Resize</button>
+        <button id="undo">Undo shape change</button>
+        <button id="reset">Reset all</button>
+      </div>
+    </fieldset>
+  </aside>
+</main>
+
+<script src="process.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
